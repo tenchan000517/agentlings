@@ -1,0 +1,22 @@
+{
+  "name": "agentlings",
+  "version": "0.1.0",
+  "description": "A lightweight desktop pet that reacts to your Claude Code / AI agent sessions in real time",
+  "license": "MIT",
+  "author": "tenchan000517",
+  "contributors": ["IMMINJU (original 'claude-pet', MIT)"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tenchan000517/agentlings.git"
+  },
+  "homepage": "https://github.com/tenchan000517/agentlings",
+  "keywords": ["tauri", "desktop-pet", "claude-code", "tmux", "agents"],
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

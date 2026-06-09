@@ -1,0 +1,594 @@
+/* ── Pixel Font (kept available for retro themes) ─── */
+@font-face {
+  font-family: 'NeoDungGeunMo';
+  src: url('./fonts/neodgm.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Theme Colors (CSS Variables) ──────────────────── */
+:root {
+  --pet-bg-start: #ffffff;
+  --pet-bg-end: #f3f4f6;
+  --pet-accent: 55, 65, 81;
+  --pet-text: #111827;
+}
+
+/* ── Reset & Transparent Background ─────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--pet-font, "Yu Gothic UI", "Hiragino Sans", "Meiryo", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Pet Container ──────────────────────────────────── */
+#pet-container {
+  width: 100%;
+  height: 100%;
+  background: rgba(245, 245, 250, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: none;
+  outline: none;
+  border-radius: 16px;
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* ── Character Area ─────────────────────────────────── */
+#character-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+#emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px 6px;
+  flex: 1;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding-bottom: 2px;
+}
+
+#emoji-row::-webkit-scrollbar { height: 4px; }
+#emoji-row::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+
+/* Single emoji (no label) */
+#emoji-row .emoji-char {
+  font-size: 64px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Per-session unit (bubble + image + label) */
+#emoji-row .emoji-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+  padding: 38px 4px 4px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+  position: relative;
+}
+
+#emoji-row .emoji-unit:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Per-character speech bubble (above, absolutely positioned so char doesn't shift) */
+.pet-bubble {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--pet-text);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 150px;
+  min-height: 24px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition: opacity 0.2s ease;
+  z-index: 2;
+}
+
+.pet-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.pet-bubble.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── Attach-command toast (tmux attach -t ...) ───────── */
+#attach-toast {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  background: rgba(17, 24, 39, 0.96);
+  color: #f9fafb;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  word-break: break-all;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+}
+
+#attach-toast.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Right-click context menu */
+#ctx-menu {
+  position: fixed;
+  min-width: 180px;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
+  background: rgba(17, 24, 39, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  font-size: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ctx-menu.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#ctx-menu .ctx-item {
+  padding: 7px 12px;
+  border-radius: 6px;
+  color: #f3f4f6;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+#ctx-menu .ctx-item:hover {
+  background: rgba(96, 165, 250, 0.22);
+}
+#ctx-menu .ctx-danger {
+  color: #fca5a5;
+}
+#ctx-menu .ctx-danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+#ctx-menu .ctx-disabled {
+  color: rgba(243, 244, 246, 0.4);
+  cursor: default;
+}
+#ctx-menu .ctx-disabled:hover {
+  background: transparent;
+}
+#ctx-menu .ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#emoji-row .emoji-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
+  max-width: 146px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 白背景でも見えるよう、文字に白い縁取り */
+  text-shadow:
+    1px 1px 0 rgba(255,255,255,0.9),
+    -1px 1px 0 rgba(255,255,255,0.9),
+    1px -1px 0 rgba(255,255,255,0.9),
+    -1px -1px 0 rgba(255,255,255,0.9),
+    0 0 4px rgba(255,255,255,0.7);
+}
+
+/* Legacy single #emoji fallback */
+#emoji {
+  font-size: 96px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Usage Row (bottom) ─────────────────────────────── */
+#usage-row {
+  display: flex;
+  gap: 18px;
+  padding: 10px 12px 4px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+}
+
+#usage-row.usage-empty {
+  display: none;
+}
+
+.usage-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.usage-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: #111827;
+  text-shadow:
+    1px 1px 0 rgba(255,255,255,0.9),
+    -1px 1px 0 rgba(255,255,255,0.9),
+    1px -1px 0 rgba(255,255,255,0.9),
+    -1px -1px 0 rgba(255,255,255,0.9);
+}
+
+.usage-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.usage-reset {
+  flex: 1;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-pct {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.usage-track {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.14);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.usage-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.usage-fill.danger {
+  background: linear-gradient(90deg, #f97316, #dc2626);
+}
+
+.usage-fill.warn {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+/* daemon status indicator */
+.usage-status {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #111827;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  text-shadow:
+    1px 1px 0 rgba(255,255,255,0.9),
+    -1px 1px 0 rgba(255,255,255,0.9);
+}
+
+.usage-status .status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+
+.usage-status.status-fetching .status-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  animation: pulse-green 1.6s ease-in-out infinite;
+}
+
+.usage-status.status-skipping .status-dot {
+  background: #d1d5db;
+}
+
+.usage-status.status-stale .status-dot {
+  background: #6b7280;
+}
+
+@keyframes pulse-green {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  70%  { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Theme image sizing */
+#emoji img {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#emoji-row .emoji-char img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#status-text {
+  font-size: 12px;
+  color: var(--pet-text);
+  opacity: 0.55;
+  letter-spacing: 0.5px;
+  margin-left: auto;
+  white-space: nowrap;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+/* ── Speech Bubble (centered, soft style) ──────────── */
+#bubble {
+  background: rgba(243, 244, 246, 0.85);
+  color: var(--pet-text);
+  border-radius: 12px;
+  padding: 6px 14px;
+  margin-top: 8px;
+  align-self: center;
+  max-width: 94%;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#bubble.hidden {
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+#bubble:not(.hidden) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#bubble-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pet-text);
+  line-height: 1.3;
+}
+
+/* Tail removed (was causing left-bias confusion in multi-pet) */
+.bubble-tail {
+  display: none;
+}
+
+/* ── State Animations ───────────────────────────────── */
+
+.state-idle {
+  animation: float 3.5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.state-read {
+  animation: sway 1.6s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2deg); }
+  75% { transform: rotate(2deg); }
+}
+
+.state-write {
+  animation: nod 0.9s ease-in-out infinite;
+}
+
+@keyframes nod {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.state-bash {
+  animation: flash 0.7s ease-in-out infinite;
+}
+
+@keyframes flash {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.06); filter: brightness(1.12); }
+}
+
+.state-search {
+  animation: search 1.3s ease-in-out infinite;
+}
+
+@keyframes search {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.state-task {
+  animation: bobRotate 2s ease-in-out infinite;
+}
+
+@keyframes bobRotate {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-2px) rotate(3deg); }
+}
+
+.state-success {
+  animation: checkPop 0.5s ease-out forwards;
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.7); opacity: 0.6; }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.state-error {
+  animation: shake 0.45s ease-in-out 3;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.state-notification {
+  animation: bounce 0.7s ease-in-out 3;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+  60% { transform: translateY(-3px); }
+}
+
+.state-stop {
+  animation: slowPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes slowPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.96); opacity: 0.8; }
+}
+
+.state-sleeping {
+  animation: sleepBreath 4.5s ease-in-out infinite;
+  opacity: 0.5;
+  filter: grayscale(0.5);
+}
+
+@keyframes sleepBreath {
+  0%, 100% { transform: scale(0.96) translateY(0); }
+  50% { transform: scale(1.0) translateY(-1px); }
+}
+
+.state-web {
+  animation: webGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes webGlow {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.04); filter: brightness(1.1); }
+}
+
+.state-session-start {
+  animation: waveIn 0.9s ease-out forwards;
+}
+@keyframes waveIn {
+  0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.state-session-end {
+  animation: fadeOut 1.5s ease-in forwards;
+}
+@keyframes fadeOut {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.3; }
+}
+
+.state-task-done {
+  animation: celebrate 0.7s ease-out 2;
+}
+@keyframes celebrate {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.15) rotate(-7deg); }
+  75% { transform: scale(1.15) rotate(7deg); }
+}

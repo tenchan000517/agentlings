@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>agentlings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="pet-container" data-tauri-drag-region>
+    <div id="character-area">
+      <div id="emoji-row">
+        <!-- Per-session units injected here. Fallback single emoji shown when empty. -->
+        <span id="emoji" class="state-idle">🤖</span>
+      </div>
+    </div>
+    <div id="usage-row" class="usage-empty" data-tauri-drag-region>
+      <div class="usage-bar" data-key="session">
+        <div class="usage-meta">
+          <span class="usage-label">セッション</span>
+          <span class="usage-reset"></span>
+          <span class="usage-pct">--%</span>
+        </div>
+        <div class="usage-track"><div class="usage-fill"></div></div>
+      </div>
+      <div class="usage-bar" data-key="weekly_all">
+        <div class="usage-meta">
+          <span class="usage-label">週間</span>
+          <span class="usage-reset"></span>
+          <span class="usage-pct">--%</span>
+        </div>
+        <div class="usage-track"><div class="usage-fill"></div></div>
+      </div>
+      <div id="usage-status" class="usage-status status-unknown" title="usage daemon の状態">
+        <span class="status-dot"></span>
+        <span class="status-text">--</span>
+      </div>
+    </div>
+    <!-- Click a pet → its `tmux attach` command appears here for ~10s. -->
+    <div id="attach-toast" class="hidden" data-tauri-drag-region="false" title="クリックでコピー"></div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

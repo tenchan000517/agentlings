@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nicedozie4u/tauri-schema/v2/schema.json",
+  "productName": "agentlings",
+  "version": "0.1.0",
+  "identifier": "com.agentlings.app",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "pet",
+        "title": "agentlings",
+        "width": 676,
+        "height": 326,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": true,
+        "x": 1300,
+        "y": 880
+      }
+    ]
+  },
+  "bundle": {
+    "resources": {
+      "../src/themes/": "themes/"
+    }
+  },
+  "plugins": {
+    "process": {}
+  }
+}
