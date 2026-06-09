@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/nicedozie4u/tauri-schema/v2/schema.json",
   "productName": "agentlings",
   "version": "0.1.0",
-  "identifier": "com.agentlings.app",
+  "identifier": "com.tenchan000517.agentlings",
   "build": {
     "frontendDist": "../src"
   },
